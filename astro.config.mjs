@@ -1,9 +1,12 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import { unified } from "@astrojs/markdown-remark";
 import remarkHeaderId from "remark-heading-id";
 import starlightLlmsTxt from "starlight-llms-txt";
 import starlightLinksValidator from "starlight-links-validator";
+import starlightPageContextAction from "starlight-page-context-action";
+import lunaria from "@lunariajs/starlight";
 
 // https://astro.build/config
 export default defineConfig({
@@ -17,17 +20,9 @@ export default defineConfig({
             },
         },
     },
-    redirects: {
-        "/ru": "/ru/docs/get-started/overview",
-        "/uz": "/uz/docs/get-started/overview",
-        "/kr": "/kr/docs/get-started/overview",
-        "/ja": "/ja/docs/get-started/overview",
-        "/vi": "/vi/docs/get-started/overview",
-        "/zh": "/zh/docs/get-started/overview",
-    },
     markdown: {
         // @ts-ignore
-        remarkPlugins: [remarkHeaderId],
+        processor: unified({ remarkPlugins: [remarkHeaderId] }),
     },
     integrations: [
         starlight({
@@ -37,79 +32,32 @@ export default defineConfig({
             defaultLocale: "root",
             customCss: ["./src/styles/custom.css"],
             components: {
-                ThemeProvider: "./src/shared/ui/ThemeProvider.astro",
+                /* Adds the per-page social preview image, see `src/pages/og/[...path].ts`. */
+                Head: "./src/shared/ui/Head.astro",
             },
-            head: [
-                {
-                    tag: "meta",
-                    attrs: { property: "og:type", content: "website" },
-                },
-                {
-                    tag: "meta",
-                    attrs: {
-                        property: "og:title",
-                        content: "Feature-Sliced Design",
-                    },
-                },
-                {
-                    tag: "meta",
-                    attrs: {
-                        property: "og:description",
-                        content:
-                            "Architectural methodology for frontend projects",
-                    },
-                },
-                {
-                    tag: "meta",
-                    attrs: {
-                        property: "og:image",
-                        content: "https://fsd.how/img/preview.png",
-                    },
-                },
-                {
-                    tag: "meta",
-                    attrs: { property: "og:url", content: "https://fsd.how" },
-                },
-                {
-                    tag: "meta",
-                    attrs: {
-                        name: "twitter:card",
-                        content: "summary_large_image",
-                    },
-                },
-                {
-                    tag: "meta",
-                    attrs: {
-                        name: "twitter:title",
-                        content: "Feature-Sliced Design",
-                    },
-                },
-                {
-                    tag: "meta",
-                    attrs: {
-                        name: "twitter:description",
-                        content:
-                            "Architectural methodology for frontend projects",
-                    },
-                },
-                {
-                    tag: "meta",
-                    attrs: {
-                        name: "twitter:image",
-                        content: "https://fsd.how/img/preview.png",
-                    },
-                },
-            ],
             logo: {
                 src: "./static/img/brand/logo-primary.png",
                 replacesTitle: true,
             },
             plugins: [
                 starlightLlmsTxt(),
+                starlightPageContextAction({
+                    position: "below-toc",
+                    sticky: true,
+                    actions: {
+                        copy: true,
+                        scrollTop: true,
+                        viewMarkdown: false,
+                        chatgpt: false,
+                        claude: false,
+                        t3chat: false,
+                    },
+                }),
                 starlightLinksValidator({
                     errorOnFallbackPages: false,
                     errorOnInconsistentLocale: true,
                 }),
+                lunaria({ route: "translation-status" }),
             ],
             locales: {
                 root: {
@@ -135,12 +83,20 @@ export default defineConfig({
                 zh: {
                     label: "中文",
                 },
+                tr: {
+                    label: "Türkçe",
+                },
             },
             social: [
                 {
                     icon: "github",
                     label: "GitHub",
                     href: "https://github.com/feature-sliced/documentation",
+                },
+                {
+                    icon: "telegram",
+                    label: "Telegram",
+                    href: "https://t.me/feature_sliced",
                 },
                 {
                     icon: "discord",
@@ -154,14 +110,18 @@ export default defineConfig({
                     translations: {
                         ru: "Начало работы",
                         ja: "はじめに",
+                        tr: "Başlangıç",
                     },
-                    autogenerate: { directory: "docs/get-started" },
+                    items: [
+                        { autogenerate: { directory: "docs/get-started" } },
+                    ],
                 },
                 {
                     label: "Guides",
                     translations: {
                         ru: "Гайды",
                         ja: "ガイド",
+                        tr: "Rehberler",
                     },
                     items: [
                         {
@@ -169,8 +129,15 @@ export default defineConfig({
                             translations: {
                                 ru: "Примеры",
                                 ja: "例",
+                                tr: "Örnekler",
                             },
-                            autogenerate: { directory: "docs/guides/examples" },
+                            items: [
+                                {
+                                    autogenerate: {
+                                        directory: "docs/guides/examples",
+                                    },
+                                },
+                            ],
                         },
                         {
                             label: "Migration",
@@ -178,10 +145,15 @@ export default defineConfig({
                                 ru: "Миграция",
                                 ja: "移行",
                                 uz: "Migratsiya",
+                                tr: "Geçiş",
                             },
-                            autogenerate: {
-                                directory: "docs/guides/migration",
-                            },
+                            items: [
+                                {
+                                    autogenerate: {
+                                        directory: "docs/guides/migration",
+                                    },
+                                },
+                            ],
                         },
                         {
                             label: "Tech",
@@ -189,8 +161,15 @@ export default defineConfig({
                                 ru: "Технологии",
                                 ja: "技術",
                                 uz: "Texnologiya",
+                                tr: "Teknolojiler",
                             },
-                            autogenerate: { directory: "docs/guides/tech" },
+                            items: [
+                                {
+                                    autogenerate: {
+                                        directory: "docs/guides/tech",
+                                    },
+                                },
+                            ],
                         },
                         {
                             label: "Code smells & Issues",
@@ -198,8 +177,15 @@ export default defineConfig({
                                 ru: "Известные проблемы",
                                 ja: "コード臭いと問題",
                                 uz: "Muammolar",
+                                tr: "Bilinen Sorunlar",
                             },
-                            autogenerate: { directory: "docs/guides/issues" },
+                            items: [
+                                {
+                                    autogenerate: {
+                                        directory: "docs/guides/issues",
+                                    },
+                                },
+                            ],
                         },
                     ],
                 },
@@ -208,13 +194,15 @@ export default defineConfig({
                     translations: {
                         ru: "Справочник",
                         ja: "参考書",
+                        tr: "Referans",
                     },
-                    autogenerate: { directory: "docs/reference" },
+                    items: [{ autogenerate: { directory: "docs/reference" } }],
                 },
                 {
                     label: "Resources",
                     translations: {
                         ru: "Ресурсы",
+                        tr: "Kaynaklar",
                     },
                     items: [
                         {
@@ -223,6 +211,10 @@ export default defineConfig({
                         {
                             slug: "docs/branding",
                         },
+                        {
+                            label: "Translation Status",
+                            link: "/translation-status/",
+                        },
                     ],
                 },
                 {
@@ -230,6 +222,7 @@ export default defineConfig({
                     translations: {
                         ru: "О нас",
                         ja: "メソッドについて",
+                        tr: "Hakkında",
                     },
                     items: [
                         {
@@ -246,10 +239,15 @@ export default defineConfig({
                             translations: {
                                 ru: "Понимание",
                                 ja: "理解",
+                                tr: "Anlama",
                             },
-                            autogenerate: {
-                                directory: "docs/about/understanding",
-                            },
+                            items: [
+                                {
+                                    autogenerate: {
+                                        directory: "docs/about/understanding",
+                                    },
+                                },
+                            ],
                             collapsed: true,
                         },
                         {
@@ -257,8 +255,15 @@ export default defineConfig({
                             translations: {
                                 ru: "Продвижение",
                                 ja: "プロモート",
+                                tr: "Tanıtım",
                             },
-                            autogenerate: { directory: "docs/about/promote" },
+                            items: [
+                                {
+                                    autogenerate: {
+                                        directory: "docs/about/promote",
+                                    },
+                                },
+                            ],
                             collapsed: true,
                         },
                     ],
